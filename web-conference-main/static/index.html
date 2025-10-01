@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Good Morning, Bill from CS1101</title>
+    <link rel="stylesheet" href="static/style.css">
+    <script src="pointer-particles.js" type="module"></script>
+    <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
+
+    <style>
+        /* Animation keyframes */
+        @keyframes fadeInSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes titleFadeIn {
+            from {
+                opacity: 0;
+                letter-spacing: -0.1em;
+            }
+            to {
+                opacity: 1;
+                letter-spacing: -0.02em;
+            }
+        }
+
+        /* Initial hidden state for animated elements */
+        .hero h1, .course-button, .subtitle {
+            opacity: 0;
+            transition: all 0.8s ease;
+        }
+
+        .loaded .hero h1 {
+            animation: titleFadeIn 1s forwards ease-out;
+        }
+
+        .loaded .course-button {
+            animation: fadeInSlideUp 0.7s forwards ease-out;
+        }
+
+        .loaded .subtitle {
+            animation: fadeInSlideUp 0.5s forwards ease-out;
+        }
+
+        /* Stagger animation for course buttons */
+        .loaded .course-button:nth-child(1) { animation-delay: 0.2s; }
+        .loaded .course-button:nth-child(2) { animation-delay: 0.3s; }
+        .loaded .course-button:nth-child(3) { animation-delay: 0.4s; }
+        .loaded .course-button:nth-child(4) { animation-delay: 0.5s; }
+        .loaded .course-button:nth-child(5) { animation-delay: 0.6s; }
+        .loaded .course-button:nth-child(6) { animation-delay: 0.7s; }
+    </style>
+</head>
+<body>
+    <pointer-particles></pointer-particles>
+    <div class="background-container">
+
+        <nav>
+            <div class="logo">SolWise</div>
+            <button class="button" onclick="openModal()">Login</button>
+        </nav>
+        <main class="hero">
+            <h1>Good Afternoon, Student </h1>
+            <h2> Start by Clicking Your Course Below</h2>
+        </main>
+        <div class="video-container">
+            <video autoplay loop muted playsinline>
+                <source src="static/web prototype final.mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+        <h2 class="subtitle">Your Courses <span class="floating-icon">🚀</span></h2>
+        <div class="features">
+            <button class="course-button-1" onclick="selectCourse('CSCI1101')">CSCI1101 <br> <h3>Computer Science 1</h3></button>
+            <button class="course-button-1" onclick="location.href='/static/chat.html';">CSCI1102 <br> <h3>Computer Science 2</h3></button>
+            <button class="course-button-1" onclick="location.href='/static/hw.html';">
+                CSCI2254 <br> <h3>Web Application Development</h3>
+            </button>            
+            <button class="course-button-1" onclick="location.href='/static/chat.html';">CSCI2272 <br> <h3>Computer Organization and Lab</h3></button>
+            <button class="course-button-1" onclick="location.href='/static/chat.html';">CSCI3360 <br> <h3>Human-AI Interaction</h3></button>
+            <button class="course-button-1" onclick="location.href='/static/chat.html';">CSCI3349 <br> <h3>Natural Language Processing</h3></button>
+        </div>
+    </div>
+
+    <!-- 登录弹窗 -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <h2>Email Registration</h2>
+            <p>Please enter your email and nickname to register:</p>
+            <input id="emailInput" type="email" placeholder="Enter your email" required />
+            <input id="nicknameInput" type="text" placeholder="Enter your nickname" required />
+            <button class="button" onclick="register()">Register</button>
+            <button class="button" onclick="closeModal()">Cancel</button>
+        </div>
+    </div>
+
+    <script src="static/script.js"></script>
+    <script>
+        // Add page load animation
+        window.addEventListener('DOMContentLoaded', () => {
+            // Trigger animations after a short delay to ensure DOM is fully loaded
+            setTimeout(() => {
+                document.body.classList.add('loaded');
+            }, 100);
+        });
+    </script>
+</body>
+</html>

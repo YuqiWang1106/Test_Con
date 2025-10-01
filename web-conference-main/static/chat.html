@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat - QuizCraft</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/monokai.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/python/python.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+  
+  <style>
+    /* Add these styles to your existing style.css */
+
+/* Code input section */
+.code-input-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  max-height: 666px;
+  /*margin-right: 2rem;*/
+}
+
+#pythonCodeInput {
+  width: 100%;
+  height: 300px;
+  padding: 1rem;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  resize: none;
+  margin-bottom: 1rem;
+}
+
+/* Document preview modal */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+/* Chat section */
+.chat-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 1rem;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      max-height: 666px;
+    }
+
+    /* Preview section */
+    .preview-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 1rem;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      max-height: 666px;
+    }
+    .preview-section h2 {
+      margin-bottom: 1rem;
+    }
+
+    /* Iframe styling */
+    .document-file {
+      width: 100%;
+      height: 500px;
+      border: none;
+    }
+
+    /* Container for sortable sections */
+    .sortable-container {
+      display: flex;
+      flex-direction: row;
+      gap: 1rem;
+      width: 100%;
+      /* Allow horizontal scrolling on small screens */
+      overflow-x: auto;
+    }
+
+        /* Increase section width by setting a larger minimum width */
+    .sortable-container > div {
+      flex: 1 1 33%;
+      min-width: 666px; /* Adjust this value as desired */
+    }
+
+    /* Sortable ghost element styling */
+    .sortable-ghost {
+      opacity: 0.4;
+    }
+
+    /* CodeMirror adjustments */
+    .code-input-section .CodeMirror {
+      height: 550px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .cm-s-monokai.CodeMirror {
+      background-color: #272822;
+    }
+    .CodeMirror {
+      background-color: #1e1e1e !important;
+      color: #d4d4d4;
+    }
+
+.modal-content {
+  background-color: white;
+  margin: 5% auto;
+  padding: 20px;
+  border-radius: 8px;
+  width: 60%;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.close {
+  color: #aaa;
+  float: right;
+  font-size: 28px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.close:hover {
+  color: black;
+}
+
+.document-file {
+  width: 100%;
+  height: 500px;
+  border: none;
+} 
+.document-preview-button {
+  position: fixed;
+  bottom: 40px;
+  left: 40px;
+  z-index: 100;
+}
+.code-input-section .CodeMirror {
+    height: 550px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.cm-s-monokai.CodeMirror {
+    background-color: #272822;
+}
+
+.CodeMirror {
+    background-color: #1e1e1e !important;
+    color: #d4d4d4;
+}
+
+/* VS Code Python color scheme */
+.cm-s-vscode-dark .cm-keyword { color: #b06eaa80; }          /* import, if, else */
+.cm-s-vscode-dark .cm-operator { color: #d4d4d4; }         /* =, ., () */
+.cm-s-vscode-dark .cm-variable { color: #9cdcfe; }         /* logging, os, etc */
+.cm-s-vscode-dark .cm-property { color: #9cdcfe; }         /* methods after dot */
+.cm-s-vscode-dark .cm-variable-2 { color: #9cdcfe; }       /* parameters */
+.cm-s-vscode-dark .cm-comment { color: #6A9955; }          /* comments */
+.cm-s-vscode-dark .cm-string { color: #ce9178; }           /* strings */
+.cm-s-vscode-dark .cm-number { color: #b5cea8; }           /* numbers */
+.cm-s-vscode-dark .cm-def { color: #4ec9b0; }             /* class/function definitions */
+.cm-s-vscode-dark .cm-builtin { color: #4ec9b0; }         /* built-in functions */
+
+/* Line numbers */
+.cm-s-vscode-dark .CodeMirror-linenumber {
+    color: #858585;
+}
+
+/* Active line highlight */
+.cm-s-vscode-dark .CodeMirror-activeline-background {
+    background: #2c2c2c;
+}
+
+/* Selection color */
+.cm-s-vscode-dark .CodeMirror-selected {
+    background: #264f78 !important;
+}
+
+/* Matching brackets */
+.cm-s-vscode-dark .CodeMirror-matchingbracket {
+    border: 1px solid #569cd6;
+    color: #fff !important;
+    background-color: #264f78;
+
+}
+
+.code-editor-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+.output-area {
+      display: none;
+      width: 100%;
+      min-height: 100px;
+      max-height: 300px;
+      overflow-y: auto;
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 1rem;
+      border-radius: 8px;
+      font-family: 'Courier New', Courier, monospace;
+      white-space: pre-wrap;
+      margin-top: 1rem;
+    }
+
+.output-area.visible {
+      display: block;
+    }
+
+.button-container {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+  </style>
+</head>
+<body class="chat-page">
+  <nav>
+    <button class="logo" onclick="location.href='/';">SolWise</button>
+   
+    <div class="nav-actions">
+      <button id="backButton" class="button" onclick="window.location.href='hw.html'">Back to Homework</button>
+    </div>
+  </nav>
+
+
+<main class="chat-container">
+    <!-- Wrap all three sections in a sortable container -->
+    <div id="sortableContainer" class="sortable-container">
+      <!-- Left section: Python code input area -->
+      <div class="code-input-section">
+        <div class="code-editor-container">
+          <!--<h2>Python Code Input</h2>-->
+          <div id="pythonCodeEditor"></div>
+            <div style="display: flex; justify-content: flex;  gap: 10px;">
+            <button class="button" onclick="executeCode()">Execute Code</button>
+          </div>
+          <div class="output-area" id="codeOutput"></div>
+        </div>
+      </div>
+
+      <!-- Middle section: Chat area -->
+      <div class="chat-section">
+        <div class="chat-messages" id="chatMessages">
+          <!-- Messages will appear here -->
+        </div>
+        <div class="message-input-container">
+          <div class="message-input">
+            <textarea 
+              id="messageInput" 
+              class="chat-input"
+              placeholder="Type your message here..." 
+              rows="3"
+              onkeydown="if(event.keyCode == 13 && !event.shiftKey) { event.preventDefault(); sendMessage(); }"
+            ></textarea>
+            <div style="display: flex; justify-content: flex-end; margin-top: 10px; gap: 10px;">
+              <button onclick="clearChat()" class="button">Clear Chat</button>
+              <button onclick="sendMessage()" class="button">Send</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right section: Document preview -->
+      <div class="preview-section">
+        <!--<h2>Document Preview</h2>-->
+        <iframe id="assignmentIframe" src="" class="document-file no-border" frameborder="0"></iframe>
+      </div>
+    </div>
+  </main>
+  
+  <!-- Include your main script file -->
+  <script src="script.js"></script>
+  
+  <!-- Inline script to update the document preview based on the selected assignment -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Initialize CodeMirror editor for Python code input.
+      window.editor = CodeMirror(document.getElementById('pythonCodeEditor'), {
+        mode: 'python',
+        theme: 'monokai',
+        lineNumbers: true,
+        autoCloseBrackets: true,
+        indentUnit: 4,
+        tabSize: 4,
+        indentWithTabs: false,
+        lineWrapping: true,
+        matchBrackets: true,
+        autofocus: true
+      });
+      // Retrieve the selected assignment from sessionStorage.
+      // If none is set, default to "HW1"
+      const selectedHomework = sessionStorage.getItem('selectedHomework') || 'HW1';
+      
+      // Mapping from assignment IDs to their corresponding PDF files.
+      const assignmentFiles = {
+        'HW1': 'assignments/Assignment 1.pdf',
+        'HW2': 'assignments/Assignment 2.pdf',
+        'HW3': 'assignments/Assignment 3.pdf',
+        'HW4': 'assignments/Assignment 4.pdf',
+        'HW5': 'assignments/Assignment 5.pdf',
+        'HW6': 'assignments/Assignment 6.pdf',
+        'HW7': 'assignments/Assignment 7.pdf',
+        'HW8': 'assignments/Assignment 8.pdf',
+        'HW9': 'assignments/Assignment 9.pdf',
+        'HW10': 'assignments/Assignment 10.pdf',
+        'HW11': 'assignments/Assignment 11.pdf'
+        // Add additional assignments as needed
+      };
+      
+      // Determine the correct file path for the selected assignment.
+      // Provide a fallback if the key isn't found.
+      const assignmentFile = assignmentFiles[selectedHomework] || 'Assignment 1.pdf';
+      
+      // Update the iframe source to load the correct PDF file.
+      const iframe = document.getElementById('assignmentIframe');
+      iframe.src = assignmentFile;
+      
+      // Update the document preview title.
+      //const documentNameElement = document.querySelector('.document-name');
+      //documentNameElement.textContent = selectedHomework + " Document Preview";
+      
+      // Debug output to check the value
+      console.log("Selected Homework:", selectedHomework);
+      console.log("Loading file:", assignmentFile);
+    });
+
+    Sortable.create(document.getElementById('sortableContainer'), {
+        animation: 150,
+        ghostClass: 'sortable-ghost'
+      });
+    // Add these functions to your existing script.js
+    async function executeCode() {
+      const code = window.editor.getValue();
+      const outputArea = document.getElementById('codeOutput');
+      
+      try {
+        outputArea.classList.add('visible');
+        
+        const response = await fetch('/api/run-python', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ code: code })
+        });
+        
+        const data = await response.json();
+        outputArea.textContent = data.output || 'No output';
+      } catch (error) {
+        outputArea.textContent = `Error: ${error.message}`;
+      }
+    }
+
+    // Close modal if clicking outside
+    window.onclick = function(event) {
+      const modal = document.getElementById('documentPreviewModal');
+      if (event.target === modal) {
+        closeDocumentPreview();
+      }
+    };
+    
+  </script>
+</body>
+</html>

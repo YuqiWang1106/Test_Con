@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homework Selection</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="pointer-particles.js" type="module"></script>
+    <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
+
+    <style>
+    #courseTitle {
+    font-size: 4rem;
+    font-weight: 300;
+    color: #333; /* Dark gray */
+    text-align: center;
+    margin: 20px auto;
+    padding: 10px;
+    max-width: 80%; /* Constrain width */
+    letter-spacing: 1px;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+    animation: fadeIn 1s ease-in-out;
+}
+
+/* Optional: Add a fade-in animation */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+    .course-button {
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .course-button.selected {
+        /* 可以添加一些选中后的样式 */
+        opacity: 0.7;
+    }
+    
+    #canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        pointer-events: none; /* 确保画布不会阻挡其他交互 */
+        z-index: 1000; /* 确保在其他元素之上 */
+    }</style>
+</head>
+<body>
+    <pointer-particles></pointer-particles>
+        <nav>
+            <button class="logo" onclick="location.href='/';">SolWise</button>
+            <button class="button" onclick="location.href='/';">Back to Courses</button>
+        </nav>
+        <main>
+            <h1 id="courseTitle"></h1>
+            <h1 class="subtitle">Select a Homework</h1>
+            <div class="features">
+                <div class="course-button ready">
+                    <span>HW 1 📖</span>
+                    <button class="details-button" onclick="showDetails('HW1')">Details</button>
+                </div>
+                <div class="course-button ready">
+                    <span>HW 2 📖</span>
+                    <button class="details-button" onclick="showDetails('HW2')">Details</button>
+                </div>
+                <div class="course-button ready">
+                    <span>HW 3 📖</span>
+                    <button class="details-button" onclick="showDetails('HW3')">Details</button>
+                </div>
+                <div class="course-button ready">
+                    <span>HW 4 📖</span>
+                    <button class="details-button" onclick="showDetails('HW4')">Details</button>
+                </div>
+                <div class="course-button ready">
+                    <span>HW 5 📖</span>
+                    <button class="details-button" onclick="showDetails('HW5')">Details</button>
+                </div>
+                <div class="course-button ready">
+                    <span>HW 6 📖</span>
+                    <button class="details-button" onclick="showDetails('HW6')">Details</button>
+                </div>
+                <div class="course-button ready">
+                    <span>HW 7 📖</span>
+                    <button class="details-button" onclick="showDetails('HW7')">Details</button>
+                </div>
+                <div class="course-button ready">
+                    <span>HW 8 📖</span>
+                    <button class="details-button" onclick="showDetails('HW8')">Details</button>
+                </div>
+                <div class="course-button ready">
+                    <span>HW 9 📖</span>
+                    <button class="details-button" onclick="showDetails('HW9')">Details</button>
+                </div>
+                <div class="course-button ready">
+                    <span>HW 10 📖</span>
+                    <button class="details-button" onclick="showDetails('HW10')">Details</button>
+                </div>
+                <div class="course-button ready">
+                    <span>HW 11 📖</span>
+                    <button class="details-button" onclick="showDetails('HW11')">Details</button>
+                </div>
+                </div>
+
+            <!-- Modal for Homework Details -->
+            <div id="homeworkModal" class="modal">
+                <div class="modal-content">
+                    <h2 id="homeworkTitle" class="modal-title">Homework Details</h2>
+                    <p id="homeworkDescription">Details about the selected homework will appear here.</p>
+                    <button class="button" onclick="goToChat()">Go to Chat</button>
+                    <button class="button" onclick="closeModal()">Close</button>
+                </div>
+            </div>
+        </main>
+
+    <canvas id="canvas"></canvas>
+
+    <script>
+        // Confetti and Effect Logic
+        const confettiCount = 100; // 增加彩带数量
+        const gravityConfetti = 0.3;
+        const dragConfetti = 0.075;
+        const terminalVelocity = 5; // 提高终端速度，增加下落效果
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // Global variable to store the selected homework ID
+        let currentHomework = null;
+
+
+        let confetti = [];
+
+        const colors = [
+            { front: '#FF5733', back: '#C70039' },
+            { front: '#FFC300', back: '#FF5733' },
+            { front: '#DAF7A6', back: '#FFC300' },
+            { front: '#581845', back: '#900C3F' },
+            { front: '#900C3F', back: '#C70039' }
+        ];
+
+        const randomRange = (min, max) => Math.random() * (max - min) + min;
+
+        function initConfettoVelocity(xRange, yRange) {
+            const x = randomRange(xRange[0], xRange[1]);
+            const y = randomRange(yRange[0], yRange[1]);
+            return { x, y: -y };
+        }
+
+        function Confetto(x, y) {
+            this.color = colors[Math.floor(randomRange(0, colors.length))];
+            this.dimensions = { 
+                x: randomRange(10, 20), // 增大宽度范围
+                y: randomRange(15, 30)  // 增大高度范围
+            };
+            this.position = { x, y };
+            this.rotation = randomRange(0, 2 * Math.PI);
+            this.scale = { x: 1, y: 1 };
+            this.velocity = initConfettoVelocity([-12, 12], [10, 15]); // 加大速度范围
+        }
+
+        Confetto.prototype.update = function () {
+            this.velocity.x -= this.velocity.x * dragConfetti;
+            this.velocity.y = Math.min(this.velocity.y + gravityConfetti, terminalVelocity);
+            this.position.x += this.velocity.x;
+            this.position.y += this.velocity.y;
+        };
+
+        function initBurst(x, y) {
+            for (let i = 0; i < confettiCount; i++) {
+                confetti.push(new Confetto(x, y));
+            }
+        }
+
+        function render() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            confetti.forEach((confetto, index) => {
+                confetto.update();
+                ctx.fillStyle = confetto.color.front;
+                ctx.save();
+                ctx.translate(confetto.position.x, confetto.position.y);
+                ctx.rotate(confetto.rotation);
+                ctx.fillRect(
+                    -confetto.dimensions.x / 2,
+                    -confetto.dimensions.y / 2,
+                    confetto.dimensions.x,
+                    confetto.dimensions.y
+                );
+                ctx.restore();
+            });
+
+            confetti = confetti.filter(confetto => confetto.position.y < canvas.height);
+            requestAnimationFrame(render);
+        }
+
+        
+        // Button click logic
+        function selectHomeworkWithEffect(event, homeworkName) {
+            const button = event.target;
+            const rect = button.getBoundingClientRect();
+            
+            // 计算按钮中心点
+            const x = rect.left + rect.width / 2;
+            const y = rect.top + rect.height / 2;
+
+            initBurst(x, y);
+            render();
+
+            button.disabled = true;
+            button.classList.add('selected'); // 可以添加一个选中的样式效果
+            setTimeout(() => {
+                sessionStorage.setItem('selectedHomework', homeworkName);
+                location.href = 'chat.html';
+            }, 1000);
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+                // Function to show modal with homework details
+                function showDetails(homeworkName) {
+
+                    currentHomework = homeworkName;
+                    const titleElement = document.getElementById('homeworkTitle');
+                    const descElement = document.getElementById('homeworkDescription');
+                    if (!titleElement || !descElement) {
+                        console.error("Modal elements not found!");
+                        return;
+    }
+    if (homeworkName === 'HW1') {
+        document.getElementById('homeworkTitle').textContent = 'Assignment 1 Details';
+        document.getElementById('homeworkDescription').innerHTML = `
+<p class="due-date"><strong>Due Date:</strong> Not specified in the document</p>
+
+<div class="modal-body">
+    <p><strong>Overview:</strong></p>
+    <p>In this assignment, you will write two complete Python programs using basic math, user input, and printing. The goal is to grasp the basics before advancing to more complex features. You will work on unit conversion problems, ensuring precise input and output formatting.</p>
+</div>
+
+<div class="modal-body">
+    <p><strong>Steps:</strong></p>
+    <ul>
+        <li>Understand the problem description for each task.</li>
+        <li>Write Python code in the provided files (<code>a1pA.py</code> and <code>a1pB.py</code>).</li>
+        <li>Follow the submission guidelines to push your work to GitHub.</li>
+    </ul>
+</div>
+
+<div class="modal-body">
+    <p><strong>Tasks:</strong></p>
+    <ol>
+        <li><strong>Problem A (a1pA.py):</strong>
+            <ul>
+                <li>Write a program to perform basic unit conversion for measurements.</li>
+                <li>Prompt the user for a number of yards, feet, and inches.</li>
+                <li>Compute the total number of inches and display the result.</li>
+                <li>Ensure output formatting matches the example provided.</li>
+            </ul>
+        </li>
+        <li><strong>Problem B (a1pB.py):</strong>
+            <ul>
+                <li>Write a program to reverse the conversion done in Problem A.</li>
+                <li>Read a single number of inches and convert it into yards, feet, and remaining inches.</li>
+                <li>Output the results with the specified formatting.</li>
+            </ul>
+        </li>
+    </ol>
+</div>
+
+<p class="note"><strong>Note:</strong> Submit your code via GitHub, ensuring it follows the outlined submission process. For help, refer to Assignment 0 or ask for assistance if needed.</p>
+
+        `;}
+        if (homeworkName === 'HW2') {
+    document.getElementById('homeworkTitle').textContent = 'Assignment 2 Details';
+    document.getElementById('homeworkDescription').innerHTML = `
+    <div class="modal-body">
+    <p><strong>Overview:</strong></p>
+    <p>In this assignment, you will write two complete Python programs using basic math, user input, and printing. You will calculate the standard deviation of four numbers and solve quadratic equations using the discriminant method.</p>
+    </div>  
+    <div class="modal-body">
+    <p><strong>Topics:</strong></p>
+    <ol>
+        <li><strong>Problem A (a2pA.py):</strong>
+            <ul>
+                <li>Basic Input/Output</li>
+                <li>Basic Arithmetic & Math Operations</li>
+            </ul>
+        </li>
+        <li><strong>Problem B (a2pB.py):</strong>
+            <ul>
+                <li>Basic Input/Output</li>
+                <li>Basic Arithmetic & Math Operations</li>
+                <li>Conditionals & Boolean Logic</li>
+            </ul>
+        </li>
+    </ol>
+</div>`;
+}
+
+if (homeworkName === 'HW3') {
+    document.getElementById('homeworkTitle').textContent = 'Assignment 3 Details';
+    document.getElementById('homeworkDescription').innerHTML = `<div class="modal-body">
+        <p><strong>Overview:</strong></p>
+    <p>This assignment focuses on implementing mathematical formulas with conditionals and user input. You will compute the area of a triangle using Heron’s formula and analyze a set of numbers for sums and averages based on positivity.</p>
+</div>
+    <div class="modal-body">
+    <p><strong>Topics:</strong></p>
+    <ol>
+        <li><strong>Problem A (a3pA.py):</strong>
+            <ul>
+                <li>Basic Input/Output</li>
+                <li>Basic Arithmetic & Math Operations</li>
+                <li>Conditionals & Boolean Logic</li>
+            </ul>
+        </li>
+        <li><strong>Problem B (a3pB.py):</strong>
+            <ul>
+                <li>Basic Input/Output</li>
+                <li>Basic Arithmetic & Math Operations</li>
+                <li>Conditionals & Boolean Logic</li>
+            </ul>
+        </li>
+    </ol>
+</div>`;
+}
+
+if (homeworkName === 'HW4') {
+    document.getElementById('homeworkTitle').textContent = 'Assignment 4 Details';
+    document.getElementById('homeworkDescription').innerHTML = `<div class="modal-body">
+        <p><strong>Overview:</strong></p>
+    <p>You will write two Python programs utilizing loops and conditionals to handle real-world simulations. One program calculates inflation-adjusted prices, while the other implements a number guessing game with randomized targets.</p>
+</div>
+<div class="modal-body">
+    <p><strong>Topics:</strong></p>
+    <ol>
+        <li><strong>Problem A (a4pA.py):</strong>
+            <ul>
+                <li>Basic Input/Output</li>
+                <li>Loops</li>
+                <li>Basic Arithmetic & Math Operations</li>
+                <li>Error Handling & Validation</li>
+            </ul>
+        </li>
+        <li><strong>Problem B (a4pB.py):</strong>
+            <ul>
+                <li>Basic Input/Output</li>
+                <li>Loops</li>
+                <li>Conditionals & Boolean Logic</li>
+                <li>Randomization</li>
+            </ul>
+        </li>
+    </ol>
+</div>`;
+}
+
+if (homeworkName === 'HW5') {
+    document.getElementById('homeworkTitle').textContent = 'Assignment 5 Details';
+    document.getElementById('homeworkDescription').innerHTML = `<div class="modal-body">
+        <p><strong>Overview:</strong></p>
+    <p>This assignment introduces lists and iteration in Python. You will determine which numbers in a set are above the average and implement a text analysis program to count letter occurrences.</p>
+</div>
+<div class="modal-body">
+    <p><strong>Topics:</strong></p>
+    <ol>
+        <li><strong>Problem A (a5pA.py):</strong>
+            <ul>
+                <li>Lists & List Operations</li>
+                <li>Basic Arithmetic & Math Operations</li>
+                <li>Conditionals & Boolean Logic</li>
+            </ul>
+        </li>
+        <li><strong>Problem B (a5pB.py):</strong>
+            <ul>
+                <li>Lists & List Operations</li>
+                <li>String Manipulation & Processing</li>
+            </ul>
+        </li>
+    </ol>
+</div>`;
+}
+
+if (homeworkName === 'HW6') {
+    document.getElementById('homeworkTitle').textContent = 'Assignment 6 Details';
+    document.getElementById('homeworkDescription').innerHTML = `<div class="modal-body">
+        <p><strong>Overview:</strong></p>
+    <p>Here, you will practice writing and calling functions to create reusable code. The tasks include generating a hollow square of asterisks and approximating square roots using the Babylonian method.</p>
+</div>
+<div class="modal-body">
+    <p><strong>Topics:</strong></p>
+    <ol>
+        <li><strong>Problem A (a6pA.py):</strong>
+            <ul>
+                <li>Functions & Modular Programming</li>
+                <li>Loops</li>
+                <li>Basic Input/Output</li>
+            </ul>
+        </li>
+        <li><strong>Problem B (a6pB.py):</strong>
+            <ul>
+                <li>Functions & Modular Programming</li>
+                <li>Loops</li>
+                <li>Basic Arithmetic & Math Operations</li>
+                <li>Algorithm Development</li>
+            </ul>
+        </li>
+    </ol>
+</div>`;
+}
+
+if (homeworkName === 'HW7') {
+    document.getElementById('homeworkTitle').textContent = 'Assignment 7 Details';
+    document.getElementById('homeworkDescription').innerHTML = `<div class="modal-body">
+        <p><strong>Overview:</strong></p>
+    <p>This assignment focuses on functions and data organization. You will create a program that prints a complete yearly calendar based on user-provided inputs for the starting day and year.</p>
+</div>
+<div class="modal-body">
+    <p><strong>Topics:</strong></p>
+    <ol>
+        <li><strong>Problem A (a7pA.py):</strong>
+            <ul>
+                <li>Functions & Modular Programming</li>
+                <li>Loops</li>
+                <li>Conditionals & Boolean Logic</li>
+                <li>Data Representation & Formatting</li>
+            </ul>
+        </li>
+    </ol>
+</div>`;
+}
+
+if (homeworkName === 'HW8') {
+    document.getElementById('homeworkTitle').textContent = 'Assignment 8 Details';
+    document.getElementById('homeworkDescription').innerHTML = `<div class="modal-body">
+        <p><strong>Overview:</strong></p>
+    <p>Here, you will work with dictionaries to store and manipulate structured data. The tasks involve translating music notes between different conventions and implementing a simple inventory tracking system.</p>
+</div>
+<div class="modal-body">
+    <p><strong>Topics:</strong></p>
+    <ol>
+        <li><strong>Problem A (a8pA.py):</strong>
+            <ul>
+                <li>Dictionaries</li>
+                <li>String Manipulation & Processing</li>
+                <li>Functions & Modular Programming</li>
+            </ul>
+        </li>
+        <li><strong>Problem B (a8pB.py):</strong>
+            <ul>
+                <li>Dictionaries</li>
+                <li>Functions & Modular Programming</li>
+                <li>Error Handling & Validation</li>
+            </ul>
+        </li>
+    </ol>
+</div>`;
+}
+
+if (homeworkName === 'HW9') {
+    document.getElementById('homeworkTitle').textContent = 'Assignment 9 Details';
+    document.getElementById('homeworkDescription').innerHTML = `<div class="modal-body">
+        <p><strong>Overview:</strong></p>
+    <p>This assignment introduces file handling in Python. You will write programs to read and sort numbers from a file and analyze word frequencies within a text document.</p>
+</div>
+<div class="modal-body">
+    <p><strong>Topics:</strong></p>
+    <ol>
+        <li><strong>Problem A (a9pA.py):</strong>
+            <ul>
+                <li>File I/O</li>
+                <li>Sorting & Searching Algorithms</li>
+            </ul>
+        </li>
+        <li><strong>Problem B (a9pB.py):</strong>
+            <ul>
+                <li>File I/O</li>
+                <li>String Manipulation & Processing</li>
+                <li>Dictionaries</li>
+            </ul>
+        </li>
+    </ol>
+</div>`;
+}
+
+if (homeworkName === 'HW10') {
+    document.getElementById('homeworkTitle').textContent = 'Assignment 10 Details';
+    document.getElementById('homeworkDescription').innerHTML = `<div class="modal-body">
+        <p><strong>Overview:</strong></p>
+    <p>In this assignment, you will develop a fraction calculator using dictionaries and mathematical operations. The program will read user-input fractions, perform arithmetic operations, and display results in simplified form.</p>
+</div>
+<div class="modal-body">
+    <p><strong>Topics:</strong></p>
+    <ol>
+        <li><strong>Problem A (a10pA.py):</strong>
+            <ul>
+                <li>Functions & Modular Programming</li>
+                <li>Basic Arithmetic & Math Operations</li>
+                <li>Data Representation & Formatting</li>
+                <li>Error Handling & Validation</li>
+            </ul>
+        </li>
+    </ol>
+</div>`;
+}
+
+if (homeworkName === 'HW11') {
+    document.getElementById('homeworkTitle').textContent = 'Assignment 11 Details';
+    document.getElementById('homeworkDescription').innerHTML = `<div class="modal-body">
+        <p><strong>Overview:</strong></p>
+    <p>This assignment explores encryption and decryption using the Vigenère cipher. You will implement functions to encode and decode messages while working with dictionary-based data structures and file input.</p>
+</div>
+<div class="modal-body">
+    <p><strong>Topics:</strong></p>
+    <ol>
+        <li><strong>Problem A (a11pA.py):</strong>
+            <ul>
+                <li>Cryptography & Encoding</li>
+                <li>String Manipulation & Processing</li>
+                <li>File I/O</li>
+                <li>Dictionaries</li>
+                <li>Functions & Modular Programming</li>
+            </ul>
+        </li>
+    </ol>
+</div>`;
+}
+
+    openModal();
+}
+
+
+
+
+        // Function to open the modal
+        function openModal() {
+            document.getElementById('homeworkModal').style.display = 'block';
+        }
+
+        // Function to close the modal
+        function closeModal() {
+            document.getElementById('homeworkModal').style.display = 'none';
+        }
+
+        // Redirect to chat.html when the button in the modal is clicked
+        function goToChat() {
+            // If a homework was selected, store it in sessionStorage
+            if (currentHomework) {
+                sessionStorage.setItem('selectedHomework', currentHomework);
+            } else {
+                // Optionally, you can choose a default value if none is set
+                sessionStorage.setItem('selectedHomework', 'HW1');
+            }
+            window.location.href = 'chat.html';
+        }
+
+
+        document.addEventListener('DOMContentLoaded', () => {
+    const courseName = sessionStorage.getItem('selectedCourse');
+    if (courseName) {
+        const courseTitleElement = document.getElementById('courseTitle');
+        courseTitleElement.textContent = `Welcome to ${courseName}`;
+        sessionStorage.removeItem('selectedCourse'); // Clear after use
+    } else {
+        // Default title if no course is selected
+        document.getElementById('courseTitle').textContent = 'Welcome to the Course';
+    }
+});
+        // Existing functions such as showDetails() can be here
+
+        // Add the selectHomeworkWithEffect function
+        function selectHomeworkWithEffect(event, homeworkName) {
+            // (Optional) Run any confetti or effect code here
+            
+            // Save the selected assignment in sessionStorage
+            sessionStorage.setItem('selectedHomework', homeworkName);
+            
+            // Redirect to chat.html after a short delay (e.g., 1 second)
+            setTimeout(() => {
+                location.href = 'chat.html';
+            }, 1000);
+        }
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,656 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+}
+
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow-y: scroll;
+}
+
+body.chat-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.background-container {
+    position: relative;
+    width: 100%;
+    height: auto;
+    margin-bottom: 20px;
+}
+
+pointer-particles {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1; /* 确保粒子背景在内容后面 */
+}
+
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 2rem;
+    background: white;
+}
+.logo {
+    font-size: 1.25rem;
+    font-weight: bold;
+    background: white;
+    color: black;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+.button {
+    background: black;
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+.button:hover {
+    background: #333;
+}
+.button.large {
+    padding: 1rem 2rem;
+    font-size: 1.1rem;
+}
+.hero {
+    text-align: center;
+    padding: 4rem 1rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    margin-bottom: 50px;
+    margin-top: 50px;
+}
+.hero h1 {
+    font-size: 5rem;
+    font-weight: 300;
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.02em;
+}
+
+.hero h2 {
+    font-size: 1.5rem;
+    font-weight: 300;
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.02em;
+}
+
+/* New chat section styles */
+
+
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.message {
+    max-width: 80%;
+    padding: 1rem;
+    border-radius: 1rem;
+    line-height: 1.5;
+    text-align: left;
+}
+
+.message.user {
+    background: #f0f0f0;
+    align-self: flex-end;
+    margin-left: 20%;
+}
+
+.message.bot {
+    background: #f8f9fa;
+    align-self: flex-start;
+    margin-right: 20%;
+}
+
+.message-input {
+    margin: 0;
+    padding: 1rem;
+    background: white;
+    border-radius: 0 0 1rem 1rem;
+}
+
+textarea.chat-input {
+    width: 100%;
+    padding: 1rem;
+    font-size: 1rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background-color: #fff;
+    resize: none;
+    height: 120px;
+    transition: all 0.3s ease;
+}
+
+textarea.chat-input:focus {
+    border-color: #333;
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.1);
+    outline: none;
+}
+
+textarea.chat-input::placeholder {
+    color: #999;
+    font-weight: 400;
+}
+
+/* Index page-specific styles */
+textarea.index-input {
+    width: 60%;
+    padding: 1.25rem;
+    font-size: 1.1rem;
+    border: 2px solid #eee;
+    border-radius: 1rem;
+    background-color: #f8f9fa;
+    resize: none;
+    height: 120px;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+textarea.index-input:focus {
+    border-color: #000;
+    background-color: white;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    outline: none;
+}
+
+textarea.index-input::placeholder {
+    color: #a3a3a3;
+    font-weight: 400;
+}
+
+
+.subtitle {
+    font-size: 3rem;
+    font-weight: 500;
+    text-align: center;
+    color: #333;
+    text-align: left;
+    padding: 0 20rem;
+    margin-bottom: 50px;
+    margin-top: 150px;
+}
+
+/* Course Button Styles */
+.course-button {
+    display: flex;  /* 使用 flexbox */
+    flex-direction: column;  /* 垂直排列 */
+    align-items: center;  /* 水平居中 */
+    background: #fff; /* 设置纯白背景 */
+    padding: 2rem; /* Adjust padding for inner spacing */
+    border-radius: auto;
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: 300;
+    cursor: pointer;
+    transition: transform 0.3s, box-shadow 0.3s;
+    border: none;
+    width: auto;
+    aspect-ratio: 1 / 1; /* Makes height equal to width */
+    overflow: hidden;
+}
+
+
+.course-button h3 {
+    margin-top: 50px;
+    font-size: 1.2rem;
+    font-weight: 300;
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.02em;
+}
+
+
+.course-button:hover {
+    transform: scale(1.05) translateY(-10px);
+    box-shadow: 0 15px 20px rgba(0, 0, 0, 0.15);
+    color: transparent; /* 悬停时文字颜色透明 */
+    background-image: linear-gradient(90deg, #ffffff, #B5975A, #ffffff, #000000, #ffffff);
+    background-size: 200% auto; /* 动态渐变背景 */
+    background-clip: text;
+    -webkit-background-clip: text;
+    animation: flowingGradient 3s linear infinite; /* 持续动画 */
+}
+
+
+
+
+/* Layout for buttons */
+.features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 3rem;
+    padding: 1rem 20rem;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.modal-content {
+    background-color: #fff;
+    margin: 8% auto;
+    padding: 20px;
+    border: 1px solid #888;
+    border-radius: 8px;
+    width: 40%;
+    text-align: center;
+}
+
+.modal-content input {
+    width: 80%;
+    padding: 0.5rem;
+    margin: 1rem 0;
+    font-size: 1rem;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+.button {
+    background: black;
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.button:hover {
+    background: #333;
+}
+
+.chat-container {
+    display: flex;
+    gap: 2rem; /* Space between document preview and chat */
+    padding: 2rem;
+}
+
+.document-preview {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: white;
+    padding: 1rem;
+    height: auto;
+}
+
+.document-name {
+    font-size: 1rem;
+    color: blue;
+    text-decoration: underline;
+    cursor: pointer;
+    margin-top: 0.5rem;
+    text-align: center;
+}
+
+.document-content {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 1rem;
+}
+
+.document-file {
+    width: 90%;
+    height: 500px;
+    border: none;
+}
+
+/* Hidden state for the preview */
+.hidden {
+    display: none;
+}
+
+
+.chat-section {
+    flex: 1; /* Takes up available space on the right */
+}
+
+/*卡片
+*/
+.course-button-1 {
+    display: flex;  /* 使用 flexbox */
+    flex-direction: column;  /* 垂直排列 */
+    align-items: center;  /* 水平居中 */
+    background: #fff; /* 设置纯白背景 */
+    padding: 2rem; /* Adjust padding for inner spacing */
+    border-radius: auto;
+    text-align: center;
+    font-size: 2.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.3s, box-shadow 0.3s;
+    border: none;
+    height: auto;
+    width: auto;
+    overflow: hidden;
+}
+
+.course-button-1 h3 {
+    margin-top: 50px;
+    font-size: 1.2rem;
+    font-weight: 300;
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.02em;
+}
+
+
+.course-button-1:hover {
+    transform: scale(1.05) translateY(-10px);
+    box-shadow: 0 15px 20px rgba(0, 0, 0, 0.15);
+    color: transparent; /* 悬停时文字颜色透明 */
+    background-image: linear-gradient(90deg, #ffffff, #B5975A, #ffffff, #000000, #ffffff);
+    background-size: 200% auto; /* 动态渐变背景 */
+    background-clip: text;
+    -webkit-background-clip: text;
+    animation: flowingGradient 3s linear infinite; /* 持续动画 */
+}
+
+/* 动态渐变动画 */
+@keyframes flowingGradient {
+    0% {
+        background-position: 0% 50%;
+    }
+    100% {
+        background-position: 100% 50%;
+    }
+}
+
+
+/*火箭*/
+
+
+
+.floating-icon {
+    display: inline-block;
+    animation: float 3s ease-in-out infinite;
+    transition: transform 0.3s;
+}
+
+.floating-icon:hover {
+    transform: scale(1.2);
+    animation: none;
+}
+
+.with-bottom-border {
+    border: none; /* 移除自带的边框 */
+    box-shadow: none; /* 移除阴影 */
+    width: 100%; /* 响应式宽度 */
+    height: 100%; /* 使用整个高度 */
+    margin: 0;
+    padding: 0;
+    border-bottom: 2px solid #ccc; /* 添加底部边框 */
+}
+
+.document-content {
+    background-color: white; /* 确保背景干净 */
+    padding: 0; /* 清除内边距 */
+    margin: 0; /* 清除外边距 */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start; /* 确保内容从顶部对齐 */
+    border-radius: 8px; /* 可选：容器边框圆角 */
+}
+
+.video-container {
+    padding: 0 20rem; /* 左右间距 */
+    margin-top: 2rem; /* 与标题的间距 */
+    display: flex;
+    justify-content: center; /* 居中视频 */
+    align-items: center;
+    overflow: hidden;
+    margin-bottom: 60px;
+}
+
+.video-container video {
+    width: 100%; /* 视频宽度占满容器 */
+    max-height: 400px; /* 限制视频高度 */
+    object-fit: cover; /* 保持视频比例并裁剪多余部分 */
+    border-radius: 10px; /* 与容器一致的圆角 */
+    /*box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* 可选：阴影效果 */
+}
+
+
+/* Styles for details button */
+.details-button {
+    margin-top: 50px;
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    border: none;
+    border-radius: 5px;
+    background-color: black;
+    color: white;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.details-button:hover {
+    background-color: #333;
+}
+/* Modal Styles */
+.modal {
+    display: none; /* Hidden by default */
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    overflow: auto;
+}
+
+.modal-content {
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    width: 60%; /* Occupies 60% of the screen */
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    animation: fadeIn 0.3s ease-out;
+}
+
+/* Button in the modal */
+.modal-content .button {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    background-color: black;
+    color: white;
+    transition: background-color 0.3s;
+}
+
+.modal-content .button:hover {
+    background-color: #333;
+}
+
+/* Modal Title */
+.modal-title {
+    margin-top: 50px;
+    font-size: 1.8rem;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+/* Due Date Styling */
+.due-date {
+    font-size: 1rem;
+    color: #555;
+    margin-bottom: 20px;
+    font-style: italic;
+    text-align: left;
+    margin-top: 50px;
+}
+
+/* Modal Body */
+.modal-body {
+    text-align: left;
+    font-size: 1rem;
+    line-height: 1.5;
+    margin-bottom: 30px; /* Add spacing between sections */
+}
+
+/* Task Lists */
+.modal-body ul, .modal-body ol {
+    margin: 10px 0 20px 20px; /* Indent for better readability */
+    padding-left: 20px;
+}
+
+.modal-body li {
+    margin-bottom: 8px;
+}
+
+/* Note Section */
+.note {
+    font-size: 0.9rem;
+    color: #888;
+    text-align: left;
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+/* Modal Buttons */
+.modal-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px; /* Space between buttons */
+}
+
+.modal-buttons .button {
+    padding: 10px 20px;
+    font-size: 1rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 5px;
+    background-color: black;
+    color: white;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.modal-buttons .button:hover {
+    background-color: #333;
+}
+
+
+/* Fade-in animation */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.code-block {
+    background-color: #f5f5f5;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 1rem;
+    margin: 0.5rem 0;
+    white-space: pre-wrap;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    overflow-x: auto;
+}
+
+.message.bot strong {
+    display: block;
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+    color: #333;
+    font-size: 1.1rem;
+}
+
+/* Control Panel Styles */
+.controls-panel {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    padding: 0 1rem;
+}
+
+.control-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/*chat 生成exercise layout*/
+
+/* Container for the exercise options */
+
+.option {
+    margin: 0;
+    padding: 0;
+}
+
+.exercise-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+
+/* Styling for the option buttons */
+.option-button {
+    background-color: #ffffff;  /* Pure white background */
+    color: #000000;             /* Black font */
+    border: 2px solid #000000;  /* Black border for definition */
+    border-radius: 4px;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.option-button:hover {
+    background-color: #f2f2f2;  /* Slightly off-white on hover */
+}
